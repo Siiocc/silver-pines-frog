@@ -111,6 +111,16 @@ v7.2 修复 Windows PowerShell 5.1 创建备份和写入临时资源时的路径
 5. 难度图和背包照片来自 `frogmod/source/photos/`，`scripts/frog_extras.py` 的 `PHOTOS` 写着每张表情包换掉游戏里的
    哪张图、怎么裁。
 
+### 大笑增强插件（可选）
+
+`laughaddon/` 是一个可选的 BepInEx 6（be.790）小插件，到 Releases 下载 `silver-pines-frog-laugh-addon-*.zip`：
+
+- 站着时按 **F3** 或手柄**右摇杆按下**，奶蛙立刻大笑，不用挂机等 10 秒；
+- 笑声音量 0–1 可调（默认 0.8）。游戏自己的声音走 FMOD，只有笑声走 Unity 音频，所以插件改 `AudioListener.volume` 只影响笑声；
+- 挂机自动笑的等待秒数可调，设 0 关闭自动笑。
+
+按键、手柄组合键、音量和秒数在 `BepInEx/config/com.riyelsinix.silverpines.froglaugh.cfg` 里改。插件找到玩家身上运行 `Idle_Variants` 模板的 PlayMaker 子 FSM，按键时 `SetState("IdleFlourish_1")`，并改 `NormalLoop` 里 `RandomWait` 的等待时间；只在站立待机时生效。已装 BepInEx 的用 plugin-only 包，没装的用 with-BepInEx 包（含 BepInEx be.790 与 .NET 运行时）。插件需要奶蛙 mod v8 本体。
+
 ## CE 修改表
 
 需要 [Cheat Engine](https://www.cheatengine.org/) 7.4 或更新版本。

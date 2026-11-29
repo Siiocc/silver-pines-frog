@@ -40,3 +40,10 @@
 !/frogmod/parts/
 
 !/scripts/test_manage_frog_linux.py
+
+# optional BepInEx add-on (laugh hotkey / volume / idle delay): sources only
+!/laughaddon/
+/laughaddon/*
+!/laughaddon/Plugin.cs
+!/laughaddon/FrogLaugh.csproj
+!/laughaddon/安装说明.txt

@@ -1,0 +1,32 @@
+奶蛙大笑增强插件 Frog Laugh 1.0.0（奶蛙 mod 的可选插件）
+
+功能
+----
+- 随时大笑：站着时按 F3（键盘）或按下右摇杆（手柄），奶蛙立刻大笑，不用等 10 秒。
+- 笑声音量：0（静音）到 1（最大），默认 0.8。游戏里的音量滑条管不到笑声，用这里调。
+- 挂机大笑：站着多少秒自动笑，默认 10 秒；设成 0 就不再自动笑，只在按键时笑。
+
+需要先装好奶蛙 mod v8（笑的动画和声音在奶蛙 mod 里）。
+
+安装
+----
+退出游戏，把压缩包里的内容解压到游戏目录（含 Carpenter.exe 的文件夹）。
+- 已经装过 BepInEx 6 be.790（例如装了银松镇联机 Mod）：用 plugin-only 包，只会多出 BepInEx\plugins\FrogLaugh\FrogLaugh.dll。
+- 没装过 BepInEx：用 with-BepInEx 包。第一次启动游戏时 BepInEx 要生成文件，会多等几分钟。
+
+调整
+----
+启动过一次游戏后，打开 BepInEx\config\com.riyelsinix.silverpines.froglaugh.cfg：
+  [Trigger] Key = F3                    键盘按键，None 关闭
+  [Trigger] GamepadButton = RightStickButton
+            可选 RightStickButton / LeftStickButton / ButtonNorth / ButtonSouth / ButtonEast / ButtonWest /
+            LeftShoulder / RightShoulder / Select / Start / DpadUp / DpadDown / DpadLeft / DpadRight / None
+  [Trigger] GamepadHold = None          需要同时按住的键（同上），例如 LeftShoulder，防止误触
+  [Sound]   Volume = 0.8                0 到 1
+  [Idle]    Seconds = 10                0 = 不自动笑
+改完保存，重启游戏生效。
+
+说明
+----
+- 只有站着不动时能笑（走路、瞄准、菜单、过场里按键没有反应）；一动就停，和原来一样。
+- 卸载：删除 BepInEx\plugins\FrogLaugh 文件夹。

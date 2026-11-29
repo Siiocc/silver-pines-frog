@@ -287,3 +287,14 @@
   signature changed; the table now tries the 26489514 pattern, then the 25964535 one (scanAny). The other 7
   signatures moved but stay unique; all 14 dependent fields keep their offsets. patterns.json holds the new RVAs.
 - Released as v8.0 (silver-pines-frog-v8.zip via release/package_v8.py). Tested in game by the user 2026-11-08: frog works. CE features not exercised in game.
+
+## Laugh add-on 1.0.0 (2026-11-29) — user forwarded a player: "only on idle? can the laugh volume be adjusted?"
+- Optional BepInEx 6 be.790 plugin `laughaddon/` (FrogLaugh.dll, GUID com.riyelsinix.silverpines.froglaugh), built
+  against the game's BepInEx/interop. Every 0.5 s it finds the player's PlayMaker FSM (recursing SubFsmList) whose
+  states include IdleFlourish_1 and NormalLoop (the Idle_Variants template), sets NormalLoop's RandomWait min/max
+  to Seconds - 0.67 (0 = 1e6, never) and the AudioPlay volume to 1; F3 / gamepad RightStickButton (optional hold
+  button) calls Fsm.SetState("IdleFlourish_1") while that FSM is active. Volume = AudioListener.volume (only the
+  laugh uses Unity audio). sp-compat: 23 references ok on build 26489514. Installed into the Steam folder's
+  BepInEx/plugins/FrogLaugh; not run in game yet.
+- Packages: plugin-only (3 files) and with-BepInEx (the coop 0.7.0 full package minus the coop plugin/docs + this
+  plugin). Released with v8.1 (frog bundles unchanged = v8).
