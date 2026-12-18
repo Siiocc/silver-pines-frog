@@ -298,3 +298,41 @@
   BepInEx/plugins/FrogLaugh; not run in game yet.
 - Packages: plugin-only (3 files) and with-BepInEx (the coop 0.7.0 full package minus the coop plugin/docs + this
   plugin). Released with v8.1 (frog bundles unchanged = v8).
+
+## Frog v9 (2026-12-18) — Steam build 27470357 (game update)
+
+### Frog bundles
+- Update changed `GameAssembly.dll`, `global-metadata.dat`, `team17_auto_base_characters_assets_player.bundle`,
+  `scenes-menus_scenes_menuscenes_systemmenu.bundle`, and `globalgamemanagers` (442676 bytes); all 209 previously
+  modded patch bundles (207 sprite patches + 2 difficulty photo patches) received new hash suffixes. Seven new
+  `playerswingexhausted00`–`06` patch bundles appeared, all containing empty frames (skipped by `frogify.py`). The
+  main player bundle, `playercharacterdummy`, portraits, and the four base health-photo bundles were unchanged.
+  The Steam update left official files only (`update_status.py`: 7 original, 3 changed, 209 missing).
+- Full rebuild with `build_frog.py --output frogmod/build_27470357` (index refresh of 2377 bundles + rebuild, ~10 min):
+  219 files. Audio flag moved back to `globalgamemanagers` offset 5752 (`m_DisableAudio` cleared); SystemMenu
+  new-game photo `RectTransform` (path id 3099) `m_LocalScale.x` flipped from `-1` to `+1`. Verification: main 1929
+  sprites / 1866 full-rect / 60 tight / 3 unchanged quads, 0 bad; 208 sprite patch bundles (`verify_patches.py` on a
+  copy without the 9 extras bundles + its own `bundles.txt`): 142 redrawn quads, 87 kept meshes, 0 problems;
+  `verify_extras.py`: laugh 197 frames / 16.42 s, FMOD WAV decode OK, 396 preload refs resolved, 0 unresolved, 13
+  portraits, 6 photos, SystemMenu 1-byte scale fix, `globalgamemanagers` 1-byte audio flag; 0 built files identical to
+  source or prior backups. Previous build kept as `frogmod/build_v8_steam_26489514/` before swapping into
+  `frogmod/build/`.
+- Installed to Steam (`219` modded), restored (`219` original), reinstalled (`219` modded). Original backup:
+  `frogmod/backup/versions/fa1e3a3247bbccfa-361162619bab-67f2df37/`. Installer fixture tests pass
+  (`test_manage_frog.py`: 19/19 OK; `test_manage_frog_linux.py`: 15/15 OK). Not launched in game; runtime testing
+  left for the user.
+
+### CE table & Laugh add-on
+- CE: Il2CppDumper dump in `_dump/new_20261218/` (`GameAssembly.dll` SHA256 `fa1e3a32…`, `global-metadata.dat`
+  `74686411…`, manifest `4031031075994925597`, Unity `6000.3.15f1`). `PlayerMainInventory.ApplyDurabilityLossToEquippedItem`
+  no longer inlines `MeleeWeaponItemInstance.RemoveDurability` and calls it directly (`0x6DE81C -> 0x6F9D80`),
+  breaking the old DUR2 inline signature. `SilverPines.CT` now uses `scanAny` for `SP_DUR2` (build 27470357 call-site
+  verification wrapping `SP_DUR1` first, 25964535/26489514 inline `subss` as fallback; ID 5 only patches `SP_DUR2` when
+  defined). The other 7 signatures moved (`GDC_TI` `0x881E70`, `GR_TI` `0x8379F8`, `CH_TI` `0x7C2B52`, `OHK` `0x7C29EB`,
+  `DUR1` `0x6F9DAF`, `POWER` `0x7CB3E2`, `MONEY` `0x6E4AA7`) and remain unique; all 14 dependent field offsets are
+  unchanged. `aobcheck.py` (with `call_ref`) and `patterns.json` updated (`ALL OK`); see
+  `docs/steam-27470357-validation.md`. Not tested in game yet.
+- Laugh add-on 1.0.0 (`laughaddon/`, `FrogLaugh.dll`): `sp-compat` against build 27470357 passes (19 game assembly
+  refs + 8 explicit Unity/PlayMaker checks = 27 ok, 0 missing). No code changes or rebuild needed (version stays
+  `1.0.0`). The game folder's `BepInEx/interop` is still stale from build 26489514 (`assembly-hash.txt` `ecbc60e0…`)
+  and will regenerate on first game launch.

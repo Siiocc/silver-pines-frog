@@ -66,6 +66,13 @@ def main():
                 target = ins + ref["ins_len"] + disp
                 if syms["meta"].get(target) != ref["expect_meta"]:
                     issues.append(f"WRONG REFERENCE (0x{target:X}, expected {ref['expect_meta']})")
+            if p.get("call_ref"):
+                ref = p["call_ref"]
+                ins = rva + ref.get("ins_off", 0)
+                disp = struct.unpack("<i", img.read(ins + ref.get("disp_off", 1), 4))[0]
+                target = ins + ref.get("ins_len", 5) + disp
+                if methods.get(target) != ref["expect_method"]:
+                    issues.append(f"WRONG CALL (0x{target:X}, expected {ref['expect_method']})")
             if p.get("patch_len"):
                 off, length = p["patch_off"], p["patch_len"]
                 data = img.read(rva + off, length)

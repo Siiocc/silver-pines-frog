@@ -11,7 +11,7 @@
 {$lua}
 if syntaxcheck then return end
 -- Silver Pines (Unity 6000.3.15f1, IL2CPP) / Carpenter.exe
--- Static compatibility checked against the Steam build on 2026-10-19 (metadata v39).
+-- Static compatibility checked against the Steam build 27470357 on 2026-12-18 (metadata v39).
 -- Resolves every address by signature and validates IL2CPP class names before anything is written.
 local MOD = 'GameAssembly.dll'
 if getOpenedProcessID() == 0 or getAddressSafe(MOD) == nil then
@@ -63,8 +63,21 @@ reg('SP_GDC_TI', SP.slot.GDC.addr)
 reg('SP_GR_TI',  SP.slot.GR.addr)
 reg('SP_OHK',    ohk)
 reg('SP_OHK_NP', ohk + 4 + 0x56)  -- the original "not the player" branch target
-reg('SP_DUR1',   scan('近战耐久1', 'F3 0F 10 43 60 F3 0F 5C C6 F3 0F 5F C2 0F 2F D0 F3 0F 11 43 60') + 5)
-reg('SP_DUR2',   scan('近战耐久2', 'F3 0F 10 43 60 F3 0F 5C C6 F3 0F 5F C1 0F 2F C8 F3 0F 11 43 60') + 5)
+local dur1 = scan('近战耐久1', 'F3 0F 10 43 60 F3 0F 5C C6 F3 0F 5F C2 0F 2F D0 F3 0F 11 43 60') + 5
+reg('SP_DUR1',   dur1)
+-- PlayerMainInventory.ApplyDurabilityLossToEquippedItem: build 27470357 calls RemoveDurability directly; older builds inline it
+unregisterSymbol('SP_DUR2')
+local dur2 = scanAny('近战耐久2', {
+  '33 D2 48 8B CB E8 ?? ?? ?? ?? 45 33 C0 0F 28 CE 48 8B CB 8B E8 E8 ?? ?? ?? ?? 0F B6 F0 84 C0',
+  'F3 0F 10 43 60 F3 0F 5C C6 F3 0F 5F C1 0F 2F C8 F3 0F 11 43 60'})
+if readBytes(dur2, 1) == 0x33 then
+  local fn = rip(dur2 + 21, 1, 5)
+  if dur1 &lt; fn or dur1 &gt;= fn + 0x60 then
+    error('近战耐久2调用校验失败：游戏版本可能和本表不一致。')
+  end
+else
+  reg('SP_DUR2', dur2 + 5)
+end
 reg('SP_POWER',  scan('电量', 'F3 41 0F 59 C0 F3 0F 5C F0 45 33 C0 0F 28 CE 48 8B CF E8') + 5)
 reg('SP_MONEY',  scan('金钱', '85 FF 7E 51 29 BB 00 01 00 00') + 4)
 
@@ -187,20 +200,25 @@ if SP ~= nil and SP.flag ~= nil then SP.flag('GDC', 2, false) end
           <Description>"近战武器不掉耐久（不会坏）"</Description>
           <VariableType>Auto Assembler Script</VariableType>
           <AssemblerScript>[ENABLE]
-// MeleeWeaponItemInstance.RemoveDurability and its inlined copy in
-// PlayerMainInventory.ApplyDurabilityLossToEquippedItem: drop "durability -= amount"
+// MeleeWeaponItemInstance.RemoveDurability (and its inlined copy in
+// PlayerMainInventory.ApplyDurabilityLossToEquippedItem on older builds): drop "durability -= amount"
 assert(SP_DUR1, F3 0F 5C C6)
-assert(SP_DUR2, F3 0F 5C C6)
 SP_DUR1:
   db 90 90 90 90
-SP_DUR2:
-  db 90 90 90 90
+{$lua}
+if getAddressSafe('SP_DUR2') ~= nil then
+  return "assert(SP_DUR2, F3 0F 5C C6)\nSP_DUR2:\n  db 90 90 90 90"
+end
+{$asm}
 
 [DISABLE]
 SP_DUR1:
   db F3 0F 5C C6
-SP_DUR2:
-  db F3 0F 5C C6
+{$lua}
+if getAddressSafe('SP_DUR2') ~= nil then
+  return "SP_DUR2:\n  db F3 0F 5C C6"
+end
+{$asm}
 </AssemblerScript>
         </CheatEntry>
         <CheatEntry>
@@ -336,7 +354,7 @@ if SP ~= nil and SP.flag ~= nil then SP.flag('GDC', 5, false) end
   <UserdefinedSymbols/>
   <Comments>Silver Pines（Carpenter.exe，Unity 6000.3.15f1 IL2CPP）修改表
 
-2026-10-19：已对 Steam 新版完成离线特征码、指令和字段布局核验；新版尚未进行游戏内验证。
+2026-12-18：已对 Steam build 27470357 完成离线特征码、指令和字段布局核验；新版尚未进行游戏内验证。
 
 用法：
 1. 先启动游戏，等到主菜单。
